@@ -1,0 +1,12 @@
+---
+title: "Traffic Stop Analyses"
+description: "Analyses of Traffic and Pedestrian Police Stops"
+author: William Albrecht
+date: November 30, 2026
+format:
+  html:
+    code-fold: true
+execute:
+  warning: false
+  message: false
+---

@@ -21,6 +21,8 @@ website:
             href: roomdraw.qmd
           - text: "Flock Camera Ethics"
             href: flockcamera.qmd
+          - text: "Traffic Stop Analyses"
+            href: trafficstop.qmd
 
 format:
   html:
