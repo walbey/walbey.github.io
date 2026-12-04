@@ -10,3 +10,40 @@ execute:
   warning: false
   message: false
 ---
+
+```{r}
+
+Sys.setenv(MARIADB_TLS_DISABLE_PEER_VERIFICATION = 1)
+
+con_traffic <- DBI::dbConnect(
+
+  RMariaDB::MariaDB(),
+
+  dbname = "traffic",
+
+  host = Sys.getenv("TRAFFIC_HOST"),
+
+  user = Sys.getenv("TRAFFIC_USER"),
+
+  password = Sys.getenv("TRAFFIC_PWD"),
+
+
+)
+
+```
+
+I'm curious to find out the breakouts of pedestrian stops by race across the country. I therefore will select three cities that cover three regions, the West Coast, the South, and the Northeast: Oakland, New Orleans, and Philadelphia. I also selected these three cities because they all record race data for their stops. 
+
+```{sql}
+--| connection: con_traffic
+
+dbDisconnect(con_traffic, shutdown = TRUE)
+
+
+
+ 
+
+```
+
+
+Pierson, Emma, Camelia Simoiu, Jan Overgoor, et al. 2020. “A Large-Scale Analysis of Racial Disparities in Police Stops Across the United States.” *Nature Human Behaviour*, 1–10.
