@@ -28,5 +28,8 @@
   },
   "trafficstop.qmd": {
     "trafficstop.html": "802075a9"
+  },
+  "pedestrianstop.qmd": {
+    "pedestrianstop.html": "57eecaaf"
   }
 }

@@ -1,8 +1,8 @@
 ---
-title: "Traffic Stop Analyses"
-description: "Analyses of Traffic and Pedestrian Police Stops"
+title: "Pedestrian Stop Analyses"
+description: "Analyses of Police Pedestrian Stops"
 author: William Albrecht
-date: November 30, 2026
+date: December 4, 2026
 format:
   html:
     code-fold: true
@@ -31,7 +31,7 @@ con_traffic <- DBI::dbConnect(
 
 ```
 
-Pedestrians can be stopped for a multitude of reasons... (list some) I'm curious to find out the breakouts of pedestrian stops by race across the country. I therefore will select three cities that cover three regions, the West Coast, the South, and the Northeast: Oakland (CA), San Antonio (TX), and Philadelphia (PA). I selected these three cities because the law enforcemenet departments all record race data for their stops, and will only be looking at the pedestrian stops in 2016 and 2017, because those are the only years that all three cities recorded pedestrian stop data.
+Using data compiled by the Stanford Open Policing Project (Pierson et al. 2020), I hope to understand the breakouts of pedestrian stops by race, and subsequently sex, in different parts of the United States. I selected three cities that cover three regions, the West Coast, the South, and the Northeast: Oakland (CA), San Antonio (TX), and Philadelphia (PA). I selected these three cities because the law enforcement departments all record sex and race data for their stops, and I only examine the pedestrian stops in 2016 and 2017, because those are the only years in which all three cities recorded pedestrian stop data.
 
 I arrived at the 2016 to 2017 time frame by running the following code. I found the minimum date with pedestrian stops and the maximum date with pedestrian stops for each of the three cities and determined the overlap.
 
@@ -123,7 +123,7 @@ pedestrian_stops_race |>
     labs(title = "Proportion of Pedestrian Stops by Race", x = "City of Stop", y = "Proportion of Stops", fill = "Race of Person Stopped")
 ```
 
-This column chart shows the distribution of pedestrians stopped by law enforcement in three cities across the U.S.: Oakland, Philadelphia, and San Antonio, broken out by race. In Oakland and Philadelphia, roughly 65% of the pedestrians stopped were Black. In Oakland, Hispanic people accounted for about 15% of the stops, followed by White people just over 10%. In Philadelphia, White people had the second highest proportion of total pedestrian stops, coming in at over 20%, followed by Hispanic people just under 10%. In San Antonio, however, White people accounted for roughly 55% of pedestrian stops, and Hispanic was the second highest, just under 30%, followed by Black at around 13%, and near 0 for Asian/Pacific Islander people and people of other or unknown race. The race category 'unknown' is the police department's labeling, and consisted of under 1% of the stops in Philadelphia and San Antonio, and was not used in Oakland.
+This column chart shows the distribution of pedestrians stopped by law enforcement in three cities across the U.S.: Oakland, Philadelphia, and San Antonio, broken out by race. In Oakland and Philadelphia, about two thirds of the pedestrians stopped were Black. In Oakland, Hispanic people accounted for about 15% of the stops, followed by White people at just over 10%. In Philadelphia, White people had the second highest proportion of total pedestrian stops, coming in at over 20%, followed by Hispanic people just under 10%. In San Antonio, however, White people accounted for roughly 55% of pedestrian stops, and Hispanic people were the second highest, just under 30%, followed by Black people at around 13%, and near 0 for Asian/Pacific Islander people and people of other or unknown race. The race category 'unknown' is the police department's labeling, and consisted of under 1% of the stops in Philadelphia and San Antonio, and was not used in Oakland.
 
 ```{sql}
 --| connection: con_traffic
@@ -193,15 +193,20 @@ ORDER BY city, num_ped_stops DESC;
 
 ```{r}
 pedestrian_stops_sex_and_race |>
-    ggplot(aes(x = subject_race, y = prop_ped_stops_sex_race, fill = subject_sex)) +
+    ggplot(aes(x = prop_ped_stops_sex_race, y = subject_race, fill = subject_sex)) +
     geom_col() +
-    facet_wrap(~city) +
-    labs(title = "Proportion of Pedestrian Stops by Sex and Race", x = "Race of Person Stopped", y = "Proportion of Stops", fill = "Sex of Person Stopped")
+    facet_wrap( ~ city) +
+    labs(title = "Proportion of Pedestrian Stops by Sex and Race", x = "Proportion of Stops", y = "Race of Person Stopped", fill = "Sex of Person Stopped")
 
 DBI::dbDisconnect(con_traffic, shutdown = TRUE)
 ```
 
+This graph splits each race bar into male and female and displays three panels, one for each city. I was curious about how sex plays into the proportion of pedestrian stops by law enforcement. I hypothesized that males would be more likely to be stopped, and that hypothesis appears to be supported by the chart, but we cannot know if the hypothesis is true without calculating the proportion of stops as a percentage of the respective populations. In Oakland, Black males made up just over half of all pedestrian stops, and Black females about 15%. This trend appears to be roughly consistent across racial groups, as well as across the three cities I examine. Of all of Philadelphia's pedestrian stops, just under 60% of them were Black males and just under 10% were Black females. White females constitute over 15% of all pedestrian stops in San Antonio, a smaller share compared to the 40% of White males in the city, but one of the larger proportions of females stopped across the cities. 
 
-Each police department likely reports and records each pedestrian stop differently, so the disparity between the distributions should not be taken as an apples-to-apples comparison and should be interpreted with caution.
+
+These analyses provided great insight into my initial question about the distribution of proportions of law enforcement pedestrian stops based off of the breakouts of race and sex. In the first chart, it appears that Black pedestrians make up the majority of pedestrian stops in Oakland and Philadelphia, and in San Antonio, the majority of pedestrians that are stopped are White. In the second analysis, I hypothesized that males across all racial groups were more likely to be stopped by law enforcement. The data suggest that could be true for most racial groups in the three cities I examined, but no conclusions about true likelihood of pedestrian stops can be made without relevant population data. While the graphs clearly represent patterns, it is important to note that each police department likely records each pedestrian stop differently, so please be sure to exercise caution when extrapolating the data from this analysis.
+
+
+**Data Source**
 
 Pierson, Emma, Camelia Simoiu, Jan Overgoor, et al. 2020. “A Large-Scale Analysis of Racial Disparities in Police Stops Across the United States.” *Nature Human Behaviour*, 1–10.
