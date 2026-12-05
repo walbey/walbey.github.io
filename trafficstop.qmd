@@ -25,25 +25,183 @@ con_traffic <- DBI::dbConnect(
 
   user = Sys.getenv("TRAFFIC_USER"),
 
-  password = Sys.getenv("TRAFFIC_PWD"),
-
+  password = Sys.getenv("TRAFFIC_PWD")
 
 )
 
 ```
 
-I'm curious to find out the breakouts of pedestrian stops by race across the country. I therefore will select three cities that cover three regions, the West Coast, the South, and the Northeast: Oakland, New Orleans, and Philadelphia. I also selected these three cities because they all record race data for their stops. 
+Pedestrians can be stopped for a multitude of reasons... (list some) I'm curious to find out the breakouts of pedestrian stops by race across the country. I therefore will select three cities that cover three regions, the West Coast, the South, and the Northeast: Oakland (CA), San Antonio (TX), and Philadelphia (PA). I selected these three cities because the law enforcemenet departments all record race data for their stops, and will only be looking at the pedestrian stops in 2016 and 2017, because those are the only years that all three cities recorded pedestrian stop data.
+
+I arrived at the 2016 to 2017 time frame by running the following code. I found the minimum date with pedestrian stops and the maximum date with pedestrian stops for each of the three cities and determined the overlap.
 
 ```{sql}
 --| connection: con_traffic
+SELECT 'Oakland' AS city, MIN(date) AS first_pedestrian_stop,
+        MAX(date) as last_pedestrian_stop
+FROM ca_oakland_2020_04_01
+WHERE type = 'pedestrian'
 
-dbDisconnect(con_traffic, shutdown = TRUE)
+UNION
 
+SELECT 'San Antonio' AS city, MIN(date) AS first_pedestrian_stop,
+        MAX(date) as last_pedestrian_stop
+FROM tx_san_antonio_2023_01_26
+WHERE type = 'pedestrian'
 
+UNION
 
- 
+SELECT 'Philadelphia' AS city, MIN(date) AS first_pedestrian_stop,
+        MAX(date) as last_pedestrian_stop
+FROM pa_philadelphia_2020_04_01
+WHERE type = 'pedestrian'
+```
+
+```{sql}
+--| connection: con_traffic
+--| output.var: "pedestrian_stops_race"
+SELECT 'Oakland' AS city, 
+        subject_race, 
+        COUNT(*) AS num_ped_stops,
+        (COUNT(*) / (SELECT COUNT(*)
+                    FROM ca_oakland_2020_04_01
+                    WHERE type = 'pedestrian' AND 
+                                  (YEAR(date) = 2016 OR YEAR(date) = 2017) AND
+                                  subject_race IS NOT NULL
+                    ) 
+        ) AS prop_ped_stops_race
+
+FROM ca_oakland_2020_04_01
+WHERE type = 'pedestrian' AND (YEAR(date) = 2016 OR YEAR(date) = 2017)
+                          AND subject_race IS NOT NULL
+GROUP BY subject_race
+
+UNION
+
+SELECT 'San Antonio' AS city,
+        subject_race, 
+        COUNT(*) AS num_ped_stops,
+        (COUNT(*) / (SELECT COUNT(*)
+                    FROM tx_san_antonio_2023_01_26
+                    WHERE type = 'pedestrian' AND 
+                                  (YEAR(date) = 2016 OR YEAR(date) = 2017) AND
+                                  subject_race IS NOT NULL
+                    ) 
+        ) AS prop_ped_stops_race
+
+FROM tx_san_antonio_2023_01_26
+WHERE type = 'pedestrian' AND (YEAR(date) = 2016 OR YEAR(date) = 2017)
+                          AND subject_race IS NOT NULL
+GROUP BY subject_race
+
+UNION
+
+SELECT 'Philadelphia' AS city,
+        subject_race, 
+        COUNT(*) AS num_ped_stops,
+        (COUNT(*) / (SELECT COUNT(*)
+                    FROM pa_philadelphia_2020_04_01
+                    WHERE type = 'pedestrian' AND 
+                                  (YEAR(date) = 2016 OR YEAR(date) = 2017) AND
+                                  subject_race IS NOT NULL
+                    ) 
+        ) AS prop_ped_stops_race
+
+FROM pa_philadelphia_2020_04_01
+WHERE type = 'pedestrian' AND (YEAR(date) = 2016 OR YEAR(date) = 2017)
+                          AND subject_race IS NOT NULL
+GROUP BY subject_race
+ORDER BY city, num_ped_stops DESC;
 
 ```
 
+```{r}
+library(tidyverse)
+pedestrian_stops_race |>
+    ggplot(aes(x = city, y = prop_ped_stops_race, fill = subject_race)) + 
+    geom_col(position = "dodge") +
+    labs(title = "Proportion of Pedestrian Stops by Race", x = "City of Stop", y = "Proportion of Stops", fill = "Race of Person Stopped")
+```
+
+This column chart shows the distribution of pedestrians stopped by law enforcement in three cities across the U.S.: Oakland, Philadelphia, and San Antonio, broken out by race. In Oakland and Philadelphia, roughly 65% of the pedestrians stopped were Black. In Oakland, Hispanic people accounted for about 15% of the stops, followed by White people just over 10%. In Philadelphia, White people had the second highest proportion of total pedestrian stops, coming in at over 20%, followed by Hispanic people just under 10%. In San Antonio, however, White people accounted for roughly 55% of pedestrian stops, and Hispanic was the second highest, just under 30%, followed by Black at around 13%, and near 0 for Asian/Pacific Islander people and people of other or unknown race. The race category 'unknown' is the police department's labeling, and consisted of under 1% of the stops in Philadelphia and San Antonio, and was not used in Oakland.
+
+```{sql}
+--| connection: con_traffic
+--| output.var: "pedestrian_stops_sex_and_race"
+SELECT 'Oakland' AS city, 
+        subject_race,
+        subject_sex, 
+        COUNT(*) AS num_ped_stops,
+        (COUNT(*) / (SELECT COUNT(*)
+                    FROM ca_oakland_2020_04_01
+                    WHERE type = 'pedestrian' AND 
+                                  (YEAR(date) = 2016 OR YEAR(date) = 2017) AND
+                                  subject_race IS NOT NULL AND
+                                  subject_sex IS NOT NULL
+                    ) 
+        ) AS prop_ped_stops_sex_race
+
+FROM ca_oakland_2020_04_01
+WHERE type = 'pedestrian' AND (YEAR(date) = 2016 OR YEAR(date) = 2017)
+                          AND subject_race IS NOT NULL
+                          AND subject_sex IS NOT NULL
+GROUP BY subject_race, subject_sex
+
+UNION
+
+SELECT 'San Antonio' AS city,
+        subject_race,
+        subject_sex, 
+        COUNT(*) AS num_ped_stops,
+        (COUNT(*) / (SELECT COUNT(*)
+                    FROM tx_san_antonio_2023_01_26
+                    WHERE type = 'pedestrian' AND 
+                                  (YEAR(date) = 2016 OR YEAR(date) = 2017) AND
+                                  subject_race IS NOT NULL AND
+                                  subject_sex IS NOT NULL
+                    ) 
+        ) AS prop_ped_stops_sex_race
+
+FROM tx_san_antonio_2023_01_26
+WHERE type = 'pedestrian' AND (YEAR(date) = 2016 OR YEAR(date) = 2017)
+                          AND subject_race IS NOT NULL
+                          AND subject_sex IS NOT NULL
+GROUP BY subject_race, subject_sex
+
+UNION
+
+SELECT 'Philadelphia' AS city,
+        subject_race,
+        subject_sex, 
+        COUNT(*) AS num_ped_stops,
+        (COUNT(*) / (SELECT COUNT(*)
+                    FROM pa_philadelphia_2020_04_01
+                    WHERE type = 'pedestrian' AND 
+                                  (YEAR(date) = 2016 OR YEAR(date) = 2017) AND
+                                  subject_race IS NOT NULL AND
+                                  subject_sex IS NOT NULL
+                    ) 
+        ) AS prop_ped_stops_sex_race
+
+FROM pa_philadelphia_2020_04_01
+WHERE type = 'pedestrian' AND (YEAR(date) = 2016 OR YEAR(date) = 2017)
+                          AND subject_race IS NOT NULL 
+                          AND subject_sex IS NOT NULL
+GROUP BY subject_race, subject_sex
+ORDER BY city, num_ped_stops DESC;
+```
+
+```{r}
+pedestrian_stops_sex_and_race |>
+    ggplot(aes(x = subject_race, y = prop_ped_stops_sex_race, fill = subject_sex)) +
+    geom_col() +
+    facet_wrap(~city) +
+    labs(title = "Proportion of Pedestrian Stops by Sex and Race", x = "Race of Person Stopped", y = "Proportion of Stops", fill = "Sex of Person Stopped")
+
+DBI::dbDisconnect(con_traffic, shutdown = TRUE)
+```
+
+
+Each police department likely reports and records each pedestrian stop differently, so the disparity between the distributions should not be taken as an apples-to-apples comparison and should be interpreted with caution.
 
 Pierson, Emma, Camelia Simoiu, Jan Overgoor, et al. 2020. “A Large-Scale Analysis of Racial Disparities in Police Stops Across the United States.” *Nature Human Behaviour*, 1–10.
