@@ -140,4 +140,4 @@ These analyses provided great insight into my initial question about the distrib
 
 Pierson, E., Simoiu, C., Overgoor, J., Corbett-Davies, S., Jenson, D., Shoemaker, A., Ramachandran, V., Barghouty, P., Phillips, C., Shroff, R., & Goel, S. (2020). A large-scale analysis of racial disparities in police stops across the United States. *Nature Human Behaviour, 4*(7), 736–745. https://doi.org/10.1038/s41562-020-0858-1
 
-The Stanford Open Policing Project. (2020, 2023). *Standardized stop data* [Data set]. Stanford University. https://openpolicing.stanford.edu/data/. Accessed through the SQL database provided by the course.
+The Stanford Open Policing Project. (2020, 2023). *Standardized stop data* [Data set]. Stanford University. https://openpolicing.stanford.edu/data/. Accessed through a MariaDB SQL database copy of the data.

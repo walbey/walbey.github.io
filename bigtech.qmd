@@ -14,20 +14,30 @@ execute:
 This dataset contains daily stock prices and trading volume for 14 large tech companies from 2010 to 2023. The line plot below represents the adjusted closing prices for Apple, Microsoft, Nvidia, and Amazon, household tech names with large market capitalizations (the stock prices for these four companies were recorded on 12/29/2022 at the latest). Adjusted closing price is the closing price adjusted for stock splits and dividends issued, so that stock prices can be accurately compared across the observed time frame.
 
 ```{r}
+#| fig-cap: "Daily adjusted closing prices for Apple, Amazon, Microsoft, and Nvidia, January 2010 to December 2022"
+#| fig-alt: "Line chart with date on the x-axis and adjusted closing price in US dollars on the y-axis, with one colored line for each of Apple, Amazon, Microsoft, and Nvidia. All four start 2010 under 25 dollars and climb to peaks between July 2021 and January 2022. Microsoft peaks near 340 dollars, Nvidia near 333, Amazon near 187, and Apple near 181. All four then fall through the end of 2022, with Nvidia and Amazon losing more than half of their peak value."
 library(tidyverse)
 
 big_tech_stock_prices <- readr::read_csv('https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2023/2023-02-07/big_tech_stock_prices.csv')
+#loads tidytuesday data for big tech stock prices
 
 big_tech_stock_prices |>
-    filter(stock_symbol == "AAPL" | stock_symbol == "MSFT" | stock_symbol == "NVDA" | stock_symbol == "AMZN") |>
-    ggplot(aes(x = date, y = adj_close, color = stock_symbol)) + 
+    filter(stock_symbol == "AAPL" | stock_symbol == "MSFT" | stock_symbol == "NVDA" | stock_symbol == "AMZN") |> #filter for Apple, Microsoft, Nvidia, and Amazon, the four companies of interest
+    ggplot(aes(x = date, y = adj_close, color = stock_symbol)) +
     geom_line(linewidth = 0.4) +
     labs(x = "Date", y = "Adjusted close price (USD)", color = "Ticker", title = "Adjusted closing price, 2010 to 2022")
+  #ggplot plots one line for each of the four companies' adjusted close over time in different colors
 
 ```
 
-Apple, Microsoft, Nvidia, and Amazon grew rapidly from 2010 to 2021, but fell sharply after their peaks in late 2021 to early 2022. Nvidia and Amazon lost more than half of their value, while Microsoft and Amazon lost a little less than a third of their value. 
+Apple, Microsoft, Nvidia, and Amazon grew rapidly from 2010 to 2021, but fell sharply after peaking between July 2021 and January 2022. By the end of 2022, Nvidia and Amazon lost more than half of their value, while Microsoft and Apple lost a little less than a third of their value. 
 
-Data source: [TidyTuesday, February 7, 2023](https://github.com/rfordatascience/tidytuesday/blob/main/data/2023/2023-02-07/readme.md).
+**Data source**
 
-Original data: Evan Gower compiled the data in 2023. The Big Tech Stock Prices data set comes from Yahoo Finance and was obtained through [Kaggle](https://www.kaggle.com/datasets/evangower/big-tech-stock-prices).
+I got this data set from TidyTuesday, a weekly data project run by the Data Science Learning Community. They got it from Kaggle, where Evan Gower posted it in 2023 after compiling the daily prices from Yahoo Finance.
+
+**References**
+
+Data Science Learning Community. (2023, February 7). *Big tech stock prices* [Data set]. TidyTuesday. https://github.com/rfordatascience/tidytuesday/blob/main/data/2023/2023-02-07/readme.md
+
+Gower, E. (2023). *Big tech stock prices* [Data set]. Kaggle. https://www.kaggle.com/datasets/evangower/big-tech-stock-prices

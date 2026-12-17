@@ -311,15 +311,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="nav-link" href="./index.html"> 
 <span class="menu-text">Home</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./about.html"> 
-<span class="menu-text">About</span></a>
-  </li>  
   <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-data-viz" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">Data Viz</span>
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-projects" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Projects</span>
     </a>
-    <ul class="dropdown-menu" aria-labelledby="nav-menu-data-viz">    
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-projects">    
         <li>
     <a class="dropdown-item" href="./bigtech.html">
  <span class="dropdown-text">Big Tech Stocks</span></a>
@@ -409,24 +405,33 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>big_tech_stock_prices <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_csv</span>(<span class="st">'https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2023/2023-02-07/big_tech_stock_prices.csv'</span>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>big_tech_stock_prices <span class="sc">|&gt;</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(stock_symbol <span class="sc">==</span> <span class="st">"AAPL"</span> <span class="sc">|</span> stock_symbol <span class="sc">==</span> <span class="st">"MSFT"</span> <span class="sc">|</span> stock_symbol <span class="sc">==</span> <span class="st">"NVDA"</span> <span class="sc">|</span> stock_symbol <span class="sc">==</span> <span class="st">"AMZN"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> date, <span class="at">y =</span> adj_close, <span class="at">color =</span> stock_symbol)) <span class="sc">+</span> </span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Date"</span>, <span class="at">y =</span> <span class="st">"Adjusted close price (USD)"</span>, <span class="at">color =</span> <span class="st">"Ticker"</span>, <span class="at">title =</span> <span class="st">"Adjusted closing price, 2010 to 2022"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">#loads tidytuesday data for big tech stock prices</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>big_tech_stock_prices <span class="sc">|&gt;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(stock_symbol <span class="sc">==</span> <span class="st">"AAPL"</span> <span class="sc">|</span> stock_symbol <span class="sc">==</span> <span class="st">"MSFT"</span> <span class="sc">|</span> stock_symbol <span class="sc">==</span> <span class="st">"NVDA"</span> <span class="sc">|</span> stock_symbol <span class="sc">==</span> <span class="st">"AMZN"</span>) <span class="sc">|&gt;</span> <span class="co">#filter for Apple, Microsoft, Nvidia, and Amazon, the four companies of interest</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> date, <span class="at">y =</span> adj_close, <span class="at">color =</span> stock_symbol)) <span class="sc">+</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Date"</span>, <span class="at">y =</span> <span class="st">"Adjusted close price (USD)"</span>, <span class="at">color =</span> <span class="st">"Ticker"</span>, <span class="at">title =</span> <span class="st">"Adjusted closing price, 2010 to 2022"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
+<div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="bigtech_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="bigtech_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" alt="Line chart with date on the x-axis and adjusted closing price in US dollars on the y-axis, with one colored line for each of Apple, Amazon, Microsoft, and Nvidia. All four start 2010 under 25 dollars and climb to peaks between July 2021 and January 2022. Microsoft peaks near 340 dollars, Nvidia near 333, Amazon near 187, and Apple near 181. All four then fall through the end of 2022, with Nvidia and Amazon losing more than half of their peak value." width="672"></p>
+<figcaption>Daily adjusted closing prices for Apple, Amazon, Microsoft, and Nvidia, January 2010 to December 2022</figcaption>
 </figure>
 </div>
 </div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>  <span class="co">#ggplot plots one line for each of the four companies' adjusted close over time in different colors</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
-<p>Apple, Microsoft, Nvidia, and Amazon grew rapidly from 2010 to 2021, but fell sharply after their peaks in late 2021 to early 2022. Nvidia and Amazon lost more than half of their value, while Microsoft and Amazon lost a little less than a third of their value.</p>
-<p>Data source: <a href="https://github.com/rfordatascience/tidytuesday/blob/main/data/2023/2023-02-07/readme.md">TidyTuesday, February 7, 2023</a>.</p>
-<p>Original data: Evan Gower compiled the data in 2023. The Big Tech Stock Prices data set comes from Yahoo Finance and was obtained through <a href="https://www.kaggle.com/datasets/evangower/big-tech-stock-prices">Kaggle</a>.</p>
+<p>Apple, Microsoft, Nvidia, and Amazon grew rapidly from 2010 to 2021, but fell sharply after peaking between July 2021 and January 2022. By the end of 2022, Nvidia and Amazon lost more than half of their value, while Microsoft and Apple lost a little less than a third of their value.</p>
+<p><strong>Data source</strong></p>
+<p>I got this data set from TidyTuesday, a weekly data project run by the Data Science Learning Community. They got it from Kaggle, where Evan Gower posted it in 2023 after compiling the daily prices from Yahoo Finance.</p>
+<p><strong>References</strong></p>
+<p>Data Science Learning Community. (2023, February 7). <em>Big tech stock prices</em> [Data set]. TidyTuesday. https://github.com/rfordatascience/tidytuesday/blob/main/data/2023/2023-02-07/readme.md</p>
+<p>Gower, E. (2023). <em>Big tech stock prices</em> [Data set]. Kaggle. https://www.kaggle.com/datasets/evangower/big-tech-stock-prices</p>
 
 
 

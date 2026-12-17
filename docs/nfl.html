@@ -312,10 +312,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-data-viz" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">Data Viz</span>
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-projects" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Projects</span>
     </a>
-    <ul class="dropdown-menu" aria-labelledby="nav-menu-data-viz">    
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-projects">    
         <li>
     <a class="dropdown-item" href="./bigtech.html">
  <span class="dropdown-text">Big Tech Stocks</span></a>
@@ -398,13 +398,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>This dataset records weekly and season-total attendance for every NFL team from 2000 to 2019. The plot shows total league attendance by season.</p>
+<p>This dataset records attendance for every NFL team in each week of regular-season play from 2000 to 2019. Each row is one team in one week, and <code>weekly_attendance</code> is the number of people at that team’s game. Because every game appears twice, once for each team playing in it, I divided the sum of <code>weekly_attendance</code> by two to get the league total per season. The plot below shows total NFL attendance over time.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>attendance <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_csv</span>(<span class="st">'https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-02-04/attendance.csv'</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>attendance <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_csv</span>(<span class="st">'https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-02-04/attendance.csv'</span>) <span class="co">#loads tidytuesday data for NFL attendance</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>attendance <span class="sc">|&gt;</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(year) <span class="sc">|&gt;</span></span>
@@ -415,16 +415,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Season"</span>, <span class="at">y =</span> <span class="st">"Total attendance (millions)"</span>, <span class="at">title =</span> <span class="st">"NFL total attendance by season, 2000 to 2019"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
+<div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="nfl_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="nfl_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" alt="Line chart with a point for each season, showing season on the x-axis and total NFL attendance in millions on the y-axis. Attendance is lowest in 2001 at about 16.3 million, jumps to just under 17 million in 2002, and rises to about 17.6 million in 2006. It falls to about 17.1 million in 2010, climbs to a peak of about 17.8 million in 2016, and then drops to just above 17 million by 2019." width="672"></p>
+<figcaption>Total NFL regular season attendance by season, 2000 to 2019</figcaption>
 </figure>
 </div>
 </div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>    <span class="co">#ggplot dot plot for each season's total attendance over time, with a line connecting the dots</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
-<p>NFL total attendance was lowest in 2001, at about 16.3 million total attendees, but jumped sharply to a little less than 17 million total attendees in 2002. The attendance continued to grow until 2006, and then fell until 2010. It grew again after 2010 with the exception of the 2015 season, and peaked at about 17.79 million total attendees in 2016. Attendance fell after that, ending at just above 17 million people in 2019.</p>
-<p>Data source: <a href="https://github.com/rfordatascience/tidytuesday/blob/main/data/2020/2020-02-04/readme.md">TidyTuesday, February 4, 2020</a>.</p>
-<p>Original data: The data comes from the Pro Football Reference website, published by Sports Reference LLC. Each individual year was obtained from each year’s NFL attendance page; see 2019’s attendance data <a href="https://www.pro-football-reference.com/years/2019/attendance.htm">here</a>.</p>
+<p>NFL total attendance was lowest in 2001, at about 16.3 million total attendees, but jumped sharply to a little less than 17 million total attendees in 2002, likely due to the addition of the Houston Texans, a 32nd NFL team, meaning more games were played each season. The attendance continued to grow until 2006, and then fell until 2010. It grew again after 2010 with the exception of the 2015 season, and peaked at about 17.79 million total attendees in 2016. Attendance fell after that, ending at just above 17 million people in 2019.</p>
+<p><strong>Data source</strong></p>
+<p>I got this data set from TidyTuesday, a weekly data project run by the Data Science Learning Community. They got it from Pro Football Reference, a football statistics website run by Sports Reference LLC, which has a separate attendance page for each season. The 2019 page is cited below as an example.</p>
+<p><strong>References</strong></p>
+<p>Data Science Learning Community. (2020, February 4). <em>NFL stadium attendance</em> [Data set]. TidyTuesday. https://github.com/rfordatascience/tidytuesday/blob/main/data/2020/2020-02-04/readme.md</p>
+<p>Sports Reference LLC. <em>2019 NFL attendance data</em>. Pro-Football-Reference.com. Retrieved September 29, 2026, from https://www.pro-football-reference.com/years/2019/attendance.htm</p>
 
 
 
