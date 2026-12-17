@@ -2,7 +2,7 @@
 
 Personal website: https://walbey.github.io
 
-This repository holds the source code for my personal website, which I built with Quarto and R. The website shows my data analysis projects:
+This repository holds the source code for my personal website, which I built with Quarto. It contains analyses using R and SQL. The website shows my data analysis projects:
 
 - **Big Tech Stock Prices**: a line plot of adjusted closing prices for Apple, Amazon, Microsoft, and Nvidia from 2010 to 2022, showing their run-up and their 2022 decline.
 - **NFL Attendance**: total NFL regular season attendance by season from 2000 to 2019.
