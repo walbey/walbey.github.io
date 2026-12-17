@@ -311,10 +311,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="nav-link" href="./index.html"> 
 <span class="menu-text">Home</span></a>
   </li>  
-  <li class="nav-item">
-    <a class="nav-link" href="./about.html"> 
-<span class="menu-text">About</span></a>
-  </li>  
   <li class="nav-item dropdown ">
     <a class="nav-link dropdown-toggle" href="#" id="nav-menu-data-viz" role="link" data-bs-toggle="dropdown" aria-expanded="false">
  <span class="menu-text">Data Viz</span>
@@ -403,6 +399,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>This TidyTuesday dataset provides dialogue from three of Shakespeare’s most recognized works: Hamlet, Macbeth, and Romeo and Juliet. I will only be working with Romeo and Juliet, which was one of my favorite high school readings. The two questions I aim to answer with these data visualizations are: 1. How frequently do Romeo and Juliet say the word ‘love’ compared to all other characters combined? 2. What are some words that come before ‘love’ and how do they vary across the two character groups (Romeo and Juliet vs.&nbsp;everyone else)?</p>
+<p>The data I analyzed is from Shakespeare’s Romeo and Juliet, and consists of 3,282 rows, where each row corresponds to a line in the play. The columns are act, scene, character, dialogue, and line number. After removing the stage directions, which fell under the character column, I counted the times ‘love’ was spoken for each line, split speakers into Romeo and Juliet vs.&nbsp;everyone else, and calculated a ‘love’ rate, the love count per 100 lines. Creating a rate ensured comparability across the two character groups, because the two groups speak different numbers of lines.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -424,14 +421,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Comparison of 'Love' Rates in Romeo and Juliet"</span>, <span class="at">y =</span> <span class="st">"'Love' per 100 lines"</span>, <span class="at">x =</span> <span class="st">"Speaker group"</span>, <span class="at">fill =</span> <span class="st">"Speaker Group"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
+<div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="shakespeare_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="shakespeare_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" alt="Bar chart with speaker group on the x-axis and 'love' per 100 lines on the y-axis. Romeo and Juliet say 'love' about 7.5 times per 100 lines, more than twice the rate of everyone else, at about 3.3 per 100." width="672"></p>
+<figcaption>Rate of the word ‘love’ per 100 lines spoken by Romeo and Juliet vs.&nbsp;everyone else in the play</figcaption>
 </figure>
 </div>
 </div>
 </div>
 <p>This column chart shows that the rate of the word ‘Love’ (case insensitive, including the possessive ‘love’s’ but excluding words like loved, lovely, beloved, etc.), calculated as ((total count of the word ‘Love’ / total lines spoken by the speaker group) * 100) is more than twice as high for the two title characters when compared with all other characters combined in Shakespeare’s Romeo and Juliet. The characters Romeo and Juliet have a love rate of about 7.5 per 100 lines, while the other characters’ love rate is about 3.3 per 100 lines. The data doesn’t show who is talking to whom, just the speaker groups’ love rates.</p>
+<p>The chart above shows how often each group says ‘love’, and now I want to know whose love they’re talking about in the play. To see whose love they refer to the most, I analyzed three possessive words that directly precede ‘love’. The possessives ‘my’, ‘thy’, and ‘your’ were the three possessive adjectives I chose, because ‘my’ is a first-person possessive and ‘thy’ and ‘your’ are second-person possessives, so only the more direct mentions of love are analyzed. I did this to paint a better picture of who is being referred to when the word love is spoken.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -448,9 +447,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">y =</span> <span class="st">"Number of lines"</span>, <span class="at">x =</span> <span class="st">"Word before 'love'"</span>, <span class="at">title =</span> <span class="st">"Distribution of Words That Precede 'Love' in Romeo and Juliet"</span>, <span class="at">fill =</span> <span class="st">"Speaker Group"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
+<div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="shakespeare_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="shakespeare_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" alt="Grouped bar chart with the possessive word before 'love' on the x-axis and number of lines on the y-axis. Bar color shows the speaker group. Romeo and Juliet say 'my' 8 times compared to 1 time for everyone else, 'thy' 4 vs. 5 times, and 'your' 1 vs. 2 times." width="672"></p>
+<figcaption>Number of times possessive words ‘my’, ‘thy’, and ‘your’ come directly before ‘love’, broken out by Romeo and Juliet vs.&nbsp;everyone else</figcaption>
 </figure>
 </div>
 </div>

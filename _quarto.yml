@@ -8,7 +8,6 @@ website:
     left:
       - href: index.qmd
         text: Home
-      - about.qmd
       - text: "Data Viz"
         menu:
           - text: "Big Tech Stocks"

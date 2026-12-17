@@ -1,5 +1,0 @@
----
-title: "About"
----
-
-This is my public GitHub site, created on September 28, 2026. This website was built for the course DS002R: Foundations of Data Science in R, taught by Professor Hardin at Pomona College.

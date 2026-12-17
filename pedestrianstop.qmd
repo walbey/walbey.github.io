@@ -37,90 +37,56 @@ I arrived at the 2016 to 2017 time frame by running the following code. I found 
 
 ```{sql}
 --| connection: con_traffic
-SELECT 'Oakland' AS city, MIN(date) AS first_pedestrian_stop,
-        MAX(date) as last_pedestrian_stop
-FROM ca_oakland_2020_04_01
+SELECT city,
+        MIN(date) AS first_pedestrian_stop,
+        MAX(date) AS last_pedestrian_stop
+FROM (
+        SELECT 'Oakland' AS city, date, type
+        FROM ca_oakland_2020_04_01
+        UNION ALL
+        SELECT 'San Antonio' AS city, date, type
+        FROM tx_san_antonio_2023_01_26
+        UNION ALL
+        SELECT 'Philadelphia' AS city, date, type
+        FROM pa_philadelphia_2020_04_01
+        ) AS all_cities
 WHERE type = 'pedestrian'
-
-UNION
-
-SELECT 'San Antonio' AS city, MIN(date) AS first_pedestrian_stop,
-        MAX(date) as last_pedestrian_stop
-FROM tx_san_antonio_2023_01_26
-WHERE type = 'pedestrian'
-
-UNION
-
-SELECT 'Philadelphia' AS city, MIN(date) AS first_pedestrian_stop,
-        MAX(date) as last_pedestrian_stop
-FROM pa_philadelphia_2020_04_01
-WHERE type = 'pedestrian'
+GROUP BY city;
 ```
 
 ```{sql}
 --| connection: con_traffic
 --| output.var: "pedestrian_stops_race"
-SELECT 'Oakland' AS city, 
-        subject_race, 
-        COUNT(*) AS num_ped_stops,
-        (COUNT(*) / (SELECT COUNT(*)
-                    FROM ca_oakland_2020_04_01
-                    WHERE type = 'pedestrian' AND 
-                                  (YEAR(date) = 2016 OR YEAR(date) = 2017) AND
-                                  subject_race IS NOT NULL
-                    ) 
-        ) AS prop_ped_stops_race
-
-FROM ca_oakland_2020_04_01
+SELECT city, subject_race, COUNT(*) AS num_ped_stops,
+        -- SUM(COUNT(*)) OVER (PARTITION BY city): window function (looked it up)
+        -- adds up the total amount of pedestrian stops within each city to get that city's total
+        -- COUNT(*) divided by that total gives each race's share of that city's pedestrian stops
+        COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY city)
+AS prop_ped_stops_race
+FROM (
+        SELECT 'Oakland' AS city, subject_race, date, type
+        FROM ca_oakland_2020_04_01
+        UNION ALL
+        SELECT 'San Antonio' AS city, subject_race, date, type
+        FROM tx_san_antonio_2023_01_26
+        UNION ALL
+        SELECT 'Philadelphia' AS city, subject_race, date, type
+        FROM pa_philadelphia_2020_04_01
+        ) AS all_cities
 WHERE type = 'pedestrian' AND (YEAR(date) = 2016 OR YEAR(date) = 2017)
                           AND subject_race IS NOT NULL
-GROUP BY subject_race
-
-UNION
-
-SELECT 'San Antonio' AS city,
-        subject_race, 
-        COUNT(*) AS num_ped_stops,
-        (COUNT(*) / (SELECT COUNT(*)
-                    FROM tx_san_antonio_2023_01_26
-                    WHERE type = 'pedestrian' AND 
-                                  (YEAR(date) = 2016 OR YEAR(date) = 2017) AND
-                                  subject_race IS NOT NULL
-                    ) 
-        ) AS prop_ped_stops_race
-
-FROM tx_san_antonio_2023_01_26
-WHERE type = 'pedestrian' AND (YEAR(date) = 2016 OR YEAR(date) = 2017)
-                          AND subject_race IS NOT NULL
-GROUP BY subject_race
-
-UNION
-
-SELECT 'Philadelphia' AS city,
-        subject_race, 
-        COUNT(*) AS num_ped_stops,
-        (COUNT(*) / (SELECT COUNT(*)
-                    FROM pa_philadelphia_2020_04_01
-                    WHERE type = 'pedestrian' AND 
-                                  (YEAR(date) = 2016 OR YEAR(date) = 2017) AND
-                                  subject_race IS NOT NULL
-                    ) 
-        ) AS prop_ped_stops_race
-
-FROM pa_philadelphia_2020_04_01
-WHERE type = 'pedestrian' AND (YEAR(date) = 2016 OR YEAR(date) = 2017)
-                          AND subject_race IS NOT NULL
-GROUP BY subject_race
+GROUP BY city, subject_race
 ORDER BY city, num_ped_stops DESC;
-
 ```
 
 ```{r}
+#| fig-cap: "Racial breakdown of Oakland, Philadelphia, and San Antonio's pedestrian stops, 2016 to 2017"
+#| fig-alt: "Column chart showing the share of each city's pedestrian stops, broken out by race, in Oakland, Philadelphia, and San Antonio. The x-axis specifies the city, the y-axis shows the share of pedestrian stops, and the bar color shows race. About two thirds of stops were of Black pedestrians in Oakland and Philadelphia, and about fifty-five percent of stops were of White pedestrians in San Antonio."
 library(tidyverse)
 pedestrian_stops_race |>
     ggplot(aes(x = city, y = prop_ped_stops_race, fill = subject_race)) + 
     geom_col(position = "dodge") +
-    labs(title = "Proportion of Pedestrian Stops by Race", x = "City of Stop", y = "Proportion of Stops", fill = "Race of Person Stopped")
+    labs(title = "Racial Breakdown of Each City's Pedestrian Stops", x = "City of Stop", y = "Share of City's Pedestrian Stops", fill = "Race of Person Stopped")
 ```
 
 This column chart shows the distribution of pedestrians stopped by law enforcement in three cities across the U.S.: Oakland, Philadelphia, and San Antonio, broken out by race. In Oakland and Philadelphia, about two thirds of the pedestrians stopped were Black. In Oakland, Hispanic people accounted for about 15% of the stops, followed by White people at just over 10%. In Philadelphia, White people had the second highest proportion of total pedestrian stops, coming in at over 20%, followed by Hispanic people just under 10%. In San Antonio, however, White people accounted for roughly 55% of pedestrian stops, and Hispanic people were the second highest, just under 30%, followed by Black people at around 13%, and near 0 for Asian/Pacific Islander people and people of other or unknown race. The race category 'unknown' is the police department's labeling, and consisted of under 1% of the stops in Philadelphia and San Antonio, and was not used in Oakland.
@@ -128,85 +94,50 @@ This column chart shows the distribution of pedestrians stopped by law enforceme
 ```{sql}
 --| connection: con_traffic
 --| output.var: "pedestrian_stops_sex_and_race"
-SELECT 'Oakland' AS city, 
-        subject_race,
-        subject_sex, 
-        COUNT(*) AS num_ped_stops,
-        (COUNT(*) / (SELECT COUNT(*)
-                    FROM ca_oakland_2020_04_01
-                    WHERE type = 'pedestrian' AND 
-                                  (YEAR(date) = 2016 OR YEAR(date) = 2017) AND
-                                  subject_race IS NOT NULL AND
-                                  subject_sex IS NOT NULL
-                    ) 
-        ) AS prop_ped_stops_sex_race
-
-FROM ca_oakland_2020_04_01
+SELECT city, subject_race, subject_sex, COUNT(*) AS num_ped_stops,
+        -- SUM(COUNT(*)) OVER (PARTITION BY city): window function (looked it up)
+        -- adds up the total amount of pedestrian stops within each city to get that city's total
+        -- COUNT(*) divided by that total gives each race-and-sex group's share of that city's pedestrian stops
+        COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY city)
+AS prop_ped_stops_sex_race
+FROM (
+        SELECT 'Oakland' AS city, subject_race, subject_sex, date, type
+        FROM ca_oakland_2020_04_01
+        UNION ALL
+        SELECT 'San Antonio' AS city, subject_race, subject_sex, date, type
+        FROM tx_san_antonio_2023_01_26
+        UNION ALL
+        SELECT 'Philadelphia' AS city, subject_race, subject_sex, date, type
+        FROM pa_philadelphia_2020_04_01
+        ) AS all_cities
 WHERE type = 'pedestrian' AND (YEAR(date) = 2016 OR YEAR(date) = 2017)
                           AND subject_race IS NOT NULL
                           AND subject_sex IS NOT NULL
-GROUP BY subject_race, subject_sex
-
-UNION
-
-SELECT 'San Antonio' AS city,
-        subject_race,
-        subject_sex, 
-        COUNT(*) AS num_ped_stops,
-        (COUNT(*) / (SELECT COUNT(*)
-                    FROM tx_san_antonio_2023_01_26
-                    WHERE type = 'pedestrian' AND 
-                                  (YEAR(date) = 2016 OR YEAR(date) = 2017) AND
-                                  subject_race IS NOT NULL AND
-                                  subject_sex IS NOT NULL
-                    ) 
-        ) AS prop_ped_stops_sex_race
-
-FROM tx_san_antonio_2023_01_26
-WHERE type = 'pedestrian' AND (YEAR(date) = 2016 OR YEAR(date) = 2017)
-                          AND subject_race IS NOT NULL
-                          AND subject_sex IS NOT NULL
-GROUP BY subject_race, subject_sex
-
-UNION
-
-SELECT 'Philadelphia' AS city,
-        subject_race,
-        subject_sex, 
-        COUNT(*) AS num_ped_stops,
-        (COUNT(*) / (SELECT COUNT(*)
-                    FROM pa_philadelphia_2020_04_01
-                    WHERE type = 'pedestrian' AND 
-                                  (YEAR(date) = 2016 OR YEAR(date) = 2017) AND
-                                  subject_race IS NOT NULL AND
-                                  subject_sex IS NOT NULL
-                    ) 
-        ) AS prop_ped_stops_sex_race
-
-FROM pa_philadelphia_2020_04_01
-WHERE type = 'pedestrian' AND (YEAR(date) = 2016 OR YEAR(date) = 2017)
-                          AND subject_race IS NOT NULL 
-                          AND subject_sex IS NOT NULL
-GROUP BY subject_race, subject_sex
+GROUP BY city, subject_race, subject_sex
 ORDER BY city, num_ped_stops DESC;
 ```
 
 ```{r}
+#| fig-cap: "Breakdown of pedestrian stops by race and sex in Oakland, Philadelphia, and San Antonio from 2016 to 2017"
+#| fig-alt: "Stacked bar chart with one panel per city showing the share of each city's pedestrian stops, broken out by race and sex, in Oakland, Philadelphia, and San Antonio. The x-axis shows the share of each city's pedestrian stops, the y-axis shows the race of pedestrians stopped, and the bar color shows sex. In Oakland, Black males make up just over half of pedestrian stops, and Black females make up about fifteen percent. In Philadelphia, Black males make up just under sixty percent of pedestrian stops, and Black females just under ten percent. In San Antonio, White males make up about forty percent, and White females are over fifteen percent of pedestrian stops."
+#| fig-width: 12
 pedestrian_stops_sex_and_race |>
     ggplot(aes(x = prop_ped_stops_sex_race, y = subject_race, fill = subject_sex)) +
     geom_col() +
     facet_wrap( ~ city) +
-    labs(title = "Proportion of Pedestrian Stops by Sex and Race", x = "Proportion of Stops", y = "Race of Person Stopped", fill = "Sex of Person Stopped")
+    labs(title = "Share of Each City's Pedestrian Stops by Sex and Race", x = "Share of Each City's Stops", y = "Race of Person Stopped", fill = "Sex of Person Stopped")
 
 DBI::dbDisconnect(con_traffic, shutdown = TRUE)
 ```
 
-This graph splits each race bar into male and female and displays three panels, one for each city. I was curious about how sex plays into the proportion of pedestrian stops by law enforcement. I hypothesized that males would be more likely to be stopped, and that hypothesis appears to be supported by the chart, but we cannot know if the hypothesis is true without calculating the proportion of stops as a percentage of the respective populations. In Oakland, Black males made up just over half of all pedestrian stops, and Black females about 15%. This trend appears to be roughly consistent across racial groups, as well as across the three cities I examine. Of all of Philadelphia's pedestrian stops, just under 60% of them were Black males and just under 10% were Black females. White females constitute over 15% of all pedestrian stops in San Antonio, a smaller share compared to the 40% of White males in the city, but one of the larger proportions of females stopped across the cities. 
+This graph splits each race bar into male and female and displays three panels, one for each city. I was curious about how sex plays into the proportion of pedestrian stops by law enforcement. I hypothesized that males would be more likely to be stopped, and that hypothesis appears to be supported by the chart, but we cannot know if the hypothesis is true without calculating the proportion of stops as a percentage of the respective populations. Even with population data, we could not tell whether a higher pedestrian stop rate for males comes from policing bias or differences in behavior. In Oakland, Black males made up just over half of all pedestrian stops, and Black females about 15%. This trend appears to be roughly consistent across racial groups, as well as across the three cities I examine. Of all of Philadelphia's pedestrian stops, just under 60% of them were Black males and just under 10% were Black females. White females constitute over 15% of all pedestrian stops in San Antonio, a smaller share compared to the 40% of White males in the city, but one of the larger proportions of females stopped across the cities. 
 
 
-These analyses provided great insight into my initial question about the distribution of proportions of law enforcement pedestrian stops based off of the breakouts of race and sex. In the first chart, it appears that Black pedestrians make up the majority of pedestrian stops in Oakland and Philadelphia, and in San Antonio, the majority of pedestrians that are stopped are White. In the second analysis, I hypothesized that males across all racial groups were more likely to be stopped by law enforcement. The data suggest that could be true for most racial groups in the three cities I examined, but no conclusions about true likelihood of pedestrian stops can be made without relevant population data. While the graphs clearly represent patterns, it is important to note that each police department likely records each pedestrian stop differently, so please be sure to exercise caution when extrapolating the data from this analysis.
+These analyses provided great insight into my initial question about the distribution of proportions of law enforcement pedestrian stops based off of the breakouts of race and sex. In the first chart, it appears that Black pedestrians make up the majority of pedestrian stops in Oakland and Philadelphia, and in San Antonio, the majority of pedestrians that are stopped are White. In the second analysis, I hypothesized that males across all racial groups were more likely to be stopped by law enforcement. The data suggest that could be true for most racial groups in the three cities I examined, but no conclusions about true likelihood of pedestrian stops can be made without relevant population data. Even with the relevant population data, it is very hard to determine causality related to sex and race in pedestrian stops. While the graphs clearly represent patterns, it is important to note that each police department likely records each pedestrian stop differently, so please be sure to exercise caution when extrapolating the data from this analysis.
 
 
-**Data Source**
+**References**
 
-Pierson, Emma, Camelia Simoiu, Jan Overgoor, et al. 2020. “A Large-Scale Analysis of Racial Disparities in Police Stops Across the United States.” *Nature Human Behaviour*, 1–10.
+Pierson, E., Simoiu, C., Overgoor, J., Corbett-Davies, S., Jenson, D., Shoemaker, A., Ramachandran, V., Barghouty, P., Phillips, C., Shroff, R., & Goel, S. (2020). A large-scale analysis of racial disparities in police stops across the United States. *Nature Human Behaviour, 4*(7), 736–745. https://doi.org/10.1038/s41562-020-0858-1
+
+The Stanford Open Policing Project. (2020, 2023). *Standardized stop data* [Data set]. Stanford University. https://openpolicing.stanford.edu/data/. Accessed through the SQL database provided by the course.
