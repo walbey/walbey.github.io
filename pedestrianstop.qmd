@@ -77,7 +77,7 @@ GROUP BY city
 ```
 
 ```{r}
-#| fig-cap: "Pedestrain stops in Oakland, Philadelphia, and San Antonio, 2016 to 2017"
+#| fig-cap: "Pedestrian stops in Oakland, Philadelphia, and San Antonio, 2016 to 2017"
 #| fig-alt: "Column chart showing the number of pedestrian stops broken out by city. Philadelphia had 248,207, San Antonio had 36,182, and Oakland had 7,084 total pedestrian stops from 2016 to 2017."
 library(tidyverse)
 pedestrian_stops_city |>
