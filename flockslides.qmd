@@ -1,6 +1,7 @@
 ---
-title: "Should Your City Sign with Flock Safety?"
-subtitle: "December 18, 2026"
+title: "Should Flock Safety Be in Your City?"
+subtitle: "Data & Power: Ethics of Flock Safety Use"
+date: "December 18, 2026"
 author: "William Albrecht"
 format:
   revealjs:
@@ -14,4 +15,122 @@ execute:
   message: false
 ---
 
-## What Flock sells
+## Flock Safety
+
+![ACLU photo, red Flock sign, "Notice: 24/7 Video Recording"](https://assets.aclu.org/live/uploads/2026/08/flock-camera-safety-sign-f.jpg)
+Image: ACLU (Marlow, 2026)
+
+## Flock Safety
+
+- Founded 2017, nearly $1 billion VC (Marlow, 2026; UWCHR, 2025)
+- 120,000+ solar-powered ALPRs nationwide (Marlow; UWCHR)
+- Photographs every car that passes
+    - AI stores description in database
+
+## Flock Safety
+
+- Searchable by:
+    - plate #
+    - make
+    - color
+    - roof racks
+    - bumper stickers (UWCHR)
+
+## Flock Safety
+
+- Customers:
+    - Neighborhood associations
+    - Businesses
+        - Home Depot & Lowe's (UWCHR)
+
+## Identifiability
+
+- WA DOL database - track plate (partial or full) -> owner (UWCHR)
+- ALPRs "pinpoint that vehicle's location as it moves through the world" (UWCHR)
+    - "law enforcement can learn where you work and live, what doctor you go to, which religious services you attend, and who your friends are" (Electronic Frontier Foundation, as cited in UWCHR)
+- ICE records
+    - plate data "frequently cited" as tool (UWCHR)
+
+## Identifiability
+
+- Data retention: (Marlow)
+    - backlash, cut from 1 month -> 1 week
+    - "Evidence Mode"
+        - keeps data tied to case #
+        - retention still set by agencies in accordance w/state or local policy
+
+## Permission Structure
+
+- Owner's sharing options:
+    - nationwide, within state, set radius, specific agencies, none (UWCHR)
+- May 9-Aug 24, 2025: "thousands of searches by 'US Border Patrol [Federal]'"
+        - 10 or more WA departments "did not explicitly authorize Border Patrol searches" (UWCHR)
+- National Lookup
+    - check a box in system settings
+        - records "did not reveal whether that box had been checked" (UWCHR)
+
+## Permission Structure
+
+- Johnson County, TX -> Prosser, WA: "had an abortion, search for female" (UWCHR) - May 2025
+- Proactive Search Term Tool - June 2025
+    - Claimed to block "impermissible" searches "such as abortion-related searches in states... that prohibit sharing reproductive healthcare data"
+        - approved anyway:
+            - "investigation"
+            - "hehehe" (Marlow)
+
+## Permission Structure
+
+- Border Patrol reasons (UWCHR)
+    - "exceedingly vague"
+        - 'investigation'
+        - 'targeting'
+- SeaTac, Jan 23, 2025: (UWCHR)
+    - search with reason "bp"
+    - UWCHR: Border Patrol, City: Bellevue Police
+
+## Permission Structure
+
+- Changed to drop-down menu
+    - "list of acceptable purposes they could choose from, whether it was accurate or not" (Marlow)
+
+## Unintended Use
+
+Flock: "City A could allow City B to search its cameras for a stolen vehicle or violent crime while blocking searches related to immigration enforcement" (Marlow)
+
+- Side-door access
+    - "searches by authorized network users on behalf of other agencies without access to the network"
+    - "informal favor or act of assistance to a federal colleague" (UWCHR)
+
+## Unintended Use
+
+- HSI agents emailed listservs "asking other officers on the list to run a search on their behalf"
+    - officers in "multiple Western Washington jurisdictions" did (DivestSPD, as cited in UWCHR)
+- Yakima County, May 23, 2025:
+    - two searches, reason: "ICE"
+    - "applied to 89 networks" (UWCHR)
+
+## Unintended Use
+
+- Audits (UWCHR)
+    - show only what was searched, not what the search found
+    - outcomes unknown
+- Stalking
+    - "dozens of officers have recently been arrested, fired, or otherwise disciplined for misusing Flock for personal reasons" (Marlow, citing *The Washington Post*)
+
+## Legality?
+
+- Depends on state legislation (UWCHR)
+- Keep Washington Working Law
+    - "bars law enforcement agencies across the state from dedicating local resources for purposes of civil immigration enforcement" (UWCHR)
+- UWCHR
+    - "active assistance of ICE in this case **almost certainly** constitutes a violation of Keep Washington Working"
+
+## Thank You For Listening!
+
+Happy holidays!
+
+## References
+
+Marlow, C. (2026, August 13). *Despite 'new' updates, Flock's creepy cameras remain major civil liberties threat*. American Civil Liberties Union. https://www.aclu.org/news/privacy-technology/tracking-alpr-cameras/despite-new-updates-flocks-creepy-cameras-remain-major-civil-liberties-threat
+
+University of Washington Center for Human Rights. (2025, October 21). *Leaving the door wide open: Flock surveillance systems expose Washington data to immigration enforcement*. https://jsis.washington.edu/humanrights/2025/10/21/leaving-the-door-wide-open/

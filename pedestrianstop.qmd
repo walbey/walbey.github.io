@@ -11,6 +11,8 @@ execute:
   message: false
 ---
 
+Using data compiled by the Stanford Open Policing Project (Pierson et al. 2020), I hope to understand the breakouts of pedestrian stops by race, and subsequently sex, in different parts of the United States. I selected three cities that cover three regions, the West Coast, the South, and the Northeast: Oakland (CA), San Antonio (TX), and Philadelphia (PA). I selected these three cities because the law enforcement departments all record sex and race data for their stops, and I only examine the pedestrian stops in 2016 and 2017, because those are the only years in which all three cities recorded pedestrian stop data.
+
 ```{r}
 
 Sys.setenv(MARIADB_TLS_DISABLE_PEER_VERIFICATION = 1)
@@ -30,8 +32,6 @@ con_traffic <- DBI::dbConnect(
 )
 
 ```
-
-Using data compiled by the Stanford Open Policing Project (Pierson et al. 2020), I hope to understand the breakouts of pedestrian stops by race, and subsequently sex, in different parts of the United States. I selected three cities that cover three regions, the West Coast, the South, and the Northeast: Oakland (CA), San Antonio (TX), and Philadelphia (PA). I selected these three cities because the law enforcement departments all record sex and race data for their stops, and I only examine the pedestrian stops in 2016 and 2017, because those are the only years in which all three cities recorded pedestrian stop data.
 
 I arrived at the 2016 to 2017 time frame by running the following code. I found the minimum date with pedestrian stops and the maximum date with pedestrian stops for each of the three cities and determined the overlap.
 
