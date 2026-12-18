@@ -13,14 +13,15 @@ execute:
 
 This TidyTuesday dataset provides dialogue from three of Shakespeare's most recognized works: Hamlet, Macbeth, and Romeo and Juliet. I will only be working with Romeo and Juliet, which was one of my favorite high school readings. The two questions I aim to answer with these data visualizations are: 1. How frequently do Romeo and Juliet say the word 'love' compared to all other characters combined? 2. What are some words that come before 'love' and how do they vary across the two character groups (Romeo and Juliet vs. everyone else)?
 
-The data I analyzed is from Shakespeare's Romeo and Juliet, and consists of 3,282 rows, where each row corresponds to a line in the play. The columns are act, scene, character, dialogue, and line number. After removing the stage directions, which fell under the character column, I counted the times 'love' was spoken for each line, split speakers into Romeo and Juliet vs. everyone else, and calculated a 'love' rate, the love count per 100 lines. Creating a rate ensured comparability across the two character groups, because the two groups speak different numbers of lines.
+The data I analyzed is from Shakespeare's Romeo and Juliet, and consists of 3,282 rows, where each row corresponds to a line in the play. The columns are act, scene, character, dialogue, and line number. After removing the stage directions, which fell under the character column, I counted the times 'love' was spoken for each line, split speakers into Romeo and Juliet vs. everyone else, and calculated a 'love' rate, the love count per 100 lines. Creating a rate ensured comparability across the two character groups, because Romeo and Juliet speak 1,156 lines and everyone else speaks 1,937 lines in total.
 
 ```{r}
-#| fig-cap: "Rate of the word 'love' per 100 lines spoken by Romeo and Juliet vs. everyone else in the play"
-#| fig-alt: "Bar chart with speaker group on the x-axis and 'love' per 100 lines on the y-axis. Romeo and Juliet say 'love' about 7.5 times per 100 lines, more than twice the rate of everyone else, at about 3.3 per 100."
+#| fig-cap: "Number of lines spoken by Romeo and Juliet vs. everyone else in the play"
+#| fig-alt: "Bar chart with speaker group on the x-axis and lines spoken on the y-axis. Romeo and Juliet speak 1,156 lines, and everybody else has 1,937 spoken lines."
 library(tidyverse)
 
 romeo_juliet <- readr::read_csv('https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2024/2024-09-17/romeo_juliet.csv')
+#loads in the Romeo and Juliet data
 
 love_rates <- romeo_juliet |> 
     filter(character != "[stage direction]") |>
@@ -30,6 +31,16 @@ love_rates <- romeo_juliet |>
     summarize(total_love = sum(love_count), total_lines = n()) |>
     mutate(love_rate = (total_love/total_lines)*100) |>
     mutate(randj_vs_everybodyelse = fct_reorder(randj_vs_everybodyelse, love_rate, .desc = TRUE))
+
+ggplot(love_rates, aes(x = randj_vs_everybodyelse, y = total_lines)) +
+    geom_col() +
+    labs(y = "Total Lines Spoken", x = "Speaker Group", title = "Total Lines Spoken by Speaker Group")
+
+```
+
+```{r}
+#| fig-cap: "Rate of the word 'love' per 100 lines spoken by Romeo and Juliet vs. everyone else in the play"
+#| fig-alt: "Bar chart with speaker group on the x-axis and 'love' per 100 lines on the y-axis. Romeo and Juliet say 'love' about 7.5 times per 100 lines, more than twice the rate of everyone else, at about 3.3 per 100."
 
 ggplot(love_rates, aes(x = randj_vs_everybodyelse, y = love_rate, fill = randj_vs_everybodyelse)) +
     geom_col() +

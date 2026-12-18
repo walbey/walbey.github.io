@@ -43,10 +43,10 @@ SELECT city,
 FROM (
         SELECT 'Oakland' AS city, date, type
         FROM ca_oakland_2020_04_01
-        UNION ALL
+        UNION
         SELECT 'San Antonio' AS city, date, type
         FROM tx_san_antonio_2023_01_26
-        UNION ALL
+        UNION
         SELECT 'Philadelphia' AS city, date, type
         FROM pa_philadelphia_2020_04_01
         ) AS all_cities
@@ -54,11 +54,46 @@ WHERE type = 'pedestrian'
 GROUP BY city;
 ```
 
+The following code gives a preliminary look at the counts of pedestrian stops across Oakland, Philadelphia, and San Antonio.
+
+```{sql}
+--| connection: con_traffic
+--| output.var: "pedestrian_stops_city"
+SELECT city, COUNT(*) AS num_ped_stops
+FROM (
+        SELECT 'Oakland' AS city, subject_race, date, type
+        FROM ca_oakland_2020_04_01
+        UNION ALL
+        -- A plain UNION would drop identical rows and undercount stops, so I used UNION ALL
+        SELECT 'San Antonio' AS city, subject_race, date, type
+        FROM tx_san_antonio_2023_01_26
+        UNION ALL
+        SELECT 'Philadelphia' AS city, subject_race, date, type
+        FROM pa_philadelphia_2020_04_01
+        ) AS all_cities
+WHERE type = 'pedestrian' AND (YEAR(date) = 2016 OR YEAR(date) = 2017)
+                          AND subject_race IS NOT NULL
+GROUP BY city
+```
+
+```{r}
+#| fig-cap: "Pedestrain stops in Oakland, Philadelphia, and San Antonio, 2016 to 2017"
+#| fig-alt: "Column chart showing the number of pedestrian stops broken out by city. Philadelphia had 248,207, San Antonio had 36,182, and Oakland had 7,084 total pedestrian stops from 2016 to 2017."
+library(tidyverse)
+pedestrian_stops_city |>
+    ggplot(aes(x = city, y = num_ped_stops)) + 
+    geom_col() +
+    labs(title = "Number of Pedestrian Stops per City", x = "City of Stop", y = "Number of Pedestrian Stops")
+```
+
+This column chart shows the total number of pedestrian stops in each city. Philadelphia had 248,207 stops, San Antonio had 36,182, and Oakland had 7,084 total stops from 2016 to 2017. Philadelphia had about 35 times as many pedestrian stops as Oakland, which is why I compare shares of stops rather than counts.
+
 ```{sql}
 --| connection: con_traffic
 --| output.var: "pedestrian_stops_race"
 SELECT city, subject_race, COUNT(*) AS num_ped_stops,
-        -- SUM(COUNT(*)) OVER (PARTITION BY city): window function (looked it up)
+        -- SUM(COUNT(*)) OVER (PARTITION BY city): window function 
+        -- (I consulted Claude to help come up with the PARTITION BY, I was stuck when implementing the feedback)
         -- adds up the total amount of pedestrian stops within each city to get that city's total
         -- COUNT(*) divided by that total gives each race's share of that city's pedestrian stops
         COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY city)
@@ -67,6 +102,7 @@ FROM (
         SELECT 'Oakland' AS city, subject_race, date, type
         FROM ca_oakland_2020_04_01
         UNION ALL
+        -- A plain UNION would drop identical rows and undercount stops, so I used UNION ALL
         SELECT 'San Antonio' AS city, subject_race, date, type
         FROM tx_san_antonio_2023_01_26
         UNION ALL
@@ -95,7 +131,8 @@ This column chart shows the distribution of pedestrians stopped by law enforceme
 --| connection: con_traffic
 --| output.var: "pedestrian_stops_sex_and_race"
 SELECT city, subject_race, subject_sex, COUNT(*) AS num_ped_stops,
-        -- SUM(COUNT(*)) OVER (PARTITION BY city): window function (looked it up)
+        -- SUM(COUNT(*)) OVER (PARTITION BY city): window function 
+        -- (I consulted Claude to help come up with the PARTITION BY, I was stuck when implementing the feedback)
         -- adds up the total amount of pedestrian stops within each city to get that city's total
         -- COUNT(*) divided by that total gives each race-and-sex group's share of that city's pedestrian stops
         COUNT(*) / SUM(COUNT(*)) OVER (PARTITION BY city)
@@ -104,6 +141,7 @@ FROM (
         SELECT 'Oakland' AS city, subject_race, subject_sex, date, type
         FROM ca_oakland_2020_04_01
         UNION ALL
+        -- A plain UNION would drop identical rows and undercount stops, so I used UNION ALL
         SELECT 'San Antonio' AS city, subject_race, subject_sex, date, type
         FROM tx_san_antonio_2023_01_26
         UNION ALL
@@ -137,6 +175,8 @@ These analyses provided great insight into my initial question about the distrib
 
 
 **References**
+
+Anthropic. (2026). *Claude* (Opus 5.5) [Large language model]. https://claude.ai
 
 Pierson, E., Simoiu, C., Overgoor, J., Corbett-Davies, S., Jenson, D., Shoemaker, A., Ramachandran, V., Barghouty, P., Phillips, C., Shroff, R., & Goel, S. (2020). A large-scale analysis of racial disparities in police stops across the United States. *Nature Human Behaviour, 4*(7), 736–745. https://doi.org/10.1038/s41562-020-0858-1
 
